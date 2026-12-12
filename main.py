@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
 import sys,os
+from typing import Optional
+
 parent_folder_path = os.path.abspath(os.path.dirname(__file__))
 sys.path.append(parent_folder_path)
 sys.path.append(os.path.join(parent_folder_path, 'lib'))
@@ -45,7 +47,7 @@ class VirtualDesktops(FlowLauncher):
                 "IcoPath": "assets/main_icon.png",
                 "JsonRPCAction": {
                     "method": "switch_to_desktop",
-                    "parameters": [vd.number]
+                    "parameters": [str(vd.id)]
                 }
             })
 
@@ -62,9 +64,22 @@ class VirtualDesktops(FlowLauncher):
         
         return name
 
-    def switch_to_desktop(self, number:int):
+    def find_desktop(self, desktop_id: str) -> Optional[VirtualDesktop]:
+        for vd in get_virtual_desktops():
+            if str(vd.id) == desktop_id:
+                return vd
 
-        VirtualDesktop(number).go()
+        return None
+
+    def switch_to_desktop(self, desktop_id: str):
+
+        desktop = self.find_desktop(desktop_id)
+
+        # the desktop can be closed between building the results and picking one
+        if desktop is None:
+            return
+
+        desktop.go()
 
 if __name__ == "__main__":
     VirtualDesktops()
